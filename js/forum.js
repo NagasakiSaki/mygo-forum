@@ -1,7 +1,7 @@
 /**
  * MYGO-MUJICA 论坛 — 主逻辑
  */
-const S = window.DB; // from supabase.js
+const S = window.DB || null; // from supabase.js, may be null if SDK fails
 
 // ── 工具 ──────────────────────────────────────────────
 function esc(s) { const d = document.createElement('div'); d.textContent = s||''; return d.innerHTML; }
@@ -39,6 +39,7 @@ async function isAdm() { const u=await currentUser(); return u&&(u.role==='admin
 // ── 渲染 header 右侧 ──────────────────────────────────
 async function renderHeader() {
   const area=$('authArea'); if(!area)return;
+  if(!S) { area.innerHTML='<span style="color:var(--text-muted);font-size:.8rem;">加载中...</span>'; return; }
   const u=await currentUser();
   const themeBtn=`<button class="ico-btn" onclick="toggleTheme()" title="主题">${(document.documentElement.getAttribute('data-theme')==='dark')?'☀️':'🌙'}</button>`;
   const searchBtn=`<button class="ico-btn" onclick="openSearch()" title="搜索">🔍</button>`;
