@@ -1,7 +1,7 @@
 /**
  * MYGO-MUJICA 论坛 — 主逻辑
  */
-const S = supabase; // shorthand
+const S = window.DB; // from supabase.js
 
 // ── 工具 ──────────────────────────────────────────────
 function esc(s) { const d = document.createElement('div'); d.textContent = s||''; return d.innerHTML; }
@@ -100,16 +100,19 @@ function showStaffLogin() {
 
 async function doLogin() {
   const msg=$('modalMsg'), email=$('loginEmail').value.trim(), pw=$('loginPw').value;
-  const{data,error}=await S.auth.signInWithPassword({email,password:pw});
-  if(error) {
-    msg.textContent=error.message.includes('not confirmed')?'邮箱未验证，请检查收件箱（含垃圾邮件）':error.message;
-    msg.className='msg error'; return;
-  }
+  if(!S) { msg.textContent='系统初始化中，请稍后再试'; msg.className='msg error'; return; }
+  try {
+    const{data,error}=await S.auth.signInWithPassword({email,password:pw});
+    if(error) {
+      msg.textContent=error.message.includes('not confirmed')?'邮箱未验证，请检查收件箱（含垃圾邮件）':error.message;
+      msg.className='msg error'; return;
+    }
   // Check ban
   const{data:profile}=await S.from('profiles').select('banned_until').eq('id',data.user.id).single();
   if(profile?.banned_until&&new Date(profile.banned_until)>new Date()) { await S.auth.signOut(); msg.textContent='账号已被封禁'; msg.className='msg error'; return; }
   msg.textContent='登录成功'; msg.className='msg success';
   setTimeout(()=>location.reload(),500);
+  } catch(e) { msg.textContent='登录失败: '+(e.message||'未知错误'); msg.className='msg error'; console.error(e); }
 }
 
 async function doRegister() {
