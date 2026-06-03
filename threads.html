@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>帖子列表</title>
+<link rel="stylesheet" href="css/forum.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="site-title">MYGO-MUJICA 论坛</a>
+    <nav><ul class="site-nav">
+      <li><a href="index.html">首页</a></li>
+      <li><a href="threads.html?s=lit">文学</a></li>
+      <li><a href="threads.html?s=proj">项目</a></li>
+      <li><a href="threads.html?s=rec">推荐</a></li>
+    </ul></nav>
+    <div class="header-right" id="authArea"></div>
+  </div>
+</header>
+
+<main>
+  <h1 id="sectionTitle">帖子列表</h1>
+  <div class="cat-filter" id="filterBar"></div>
+  <div id="threadList"></div>
+  <div class="load-more-wrap" id="loadMore"></div>
+</main>
+
+<footer class="site-footer">&copy; 2026 MYGO-MUJICA 论坛</footer>
+
+<div class="modal-overlay" id="modalOverlay"><div class="modal-box" id="modalBox"></div></div>
+<div class="search-overlay" id="searchOverlay" onclick="if(event.target===this)closeSearch()">
+  <div class="search-box"><input type="text" id="searchInput" placeholder="搜索..." oninput="doSearch(this.value)" autocomplete="off"><div id="searchResults"></div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase.js"></script>
+<script src="js/forum.js"></script>
+</body>
+</html>
