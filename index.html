@@ -1,42 +1,451 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>MYGO-MUJICA 论坛</title>
-<link rel="stylesheet" href="css/forum.css">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#fafaf8;--sur:#fff;--tx:#2c2c2c;--mu:#777;--ac:#7b5ea7;--al:#f0ebf7;--dg:#c62828;--st:#e6a817;--bd:#e8e7e4;--sh:0 2px 12px rgba(0,0,0,.06);--r:8px;--rs:5px;--mw:820px;--fb:Georgia,serif;--fu:sans-serif}
+[data-theme="dark"]{--bg:#1a1a1e;--sur:#252529;--tx:#e2e2e2;--mu:#999;--ac:#b392d9;--al:#2a2535;--dg:#ff6b6b;--bd:#333}
+body{font-family:var(--fb);background:var(--bg);color:var(--tx);line-height:1.8;min-height:100vh;display:flex;flex-direction:column}
+main{flex:1;max-width:var(--mw);margin:0 auto;padding:2rem 1.5rem;width:100%}
+a{color:var(--ac);text-decoration:none}a:hover{text-decoration:underline}
+.hd{position:sticky;top:0;z-index:100;background:color-mix(in srgb,var(--sur)88%,transparent);border-bottom:1px solid var(--bd);backdrop-filter:blur(12px)}
+.hd-in{max-width:var(--mw);margin:0 auto;padding:.7rem 1.5rem;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.hd-t{font-size:1.1rem;font-weight:700;color:var(--tx);text-decoration:none!important;white-space:nowrap}
+.hd-r{display:flex;align-items:center;gap:.5rem}
+.btn{padding:.45rem 1rem;border:none;border-radius:20px;cursor:pointer;font-size:.82rem;font-family:var(--fu);transition:all .15s}
+.btn-p{background:var(--ac);color:#fff}.btn-p:hover{opacity:.85}
+.btn-o{border:1px solid var(--ac);color:var(--ac);background:none}.btn-o:hover{background:var(--ac);color:#fff}
+.btn-s{border:1px solid var(--bd);color:var(--mu);background:var(--sur);padding:.35rem .7rem;font-size:.78rem}
+.btn-s:hover{border-color:var(--ac);color:var(--ac)}
+.btn-d{background:var(--dg);color:#fff}.btn-d:hover{opacity:.85}
+.um{position:relative;display:flex;align-items:center;gap:.3rem;cursor:pointer;font-size:.82rem;font-family:var(--fu)}
+.ud{display:none;position:absolute;top:100%;right:0;margin-top:.3rem;background:var(--sur);border:1px solid var(--bd);border-radius:var(--r);box-shadow:var(--sh);min-width:100px;overflow:hidden;z-index:200}
+.ud.show{display:block}.ud button{display:block;width:100%;padding:.5rem .8rem;border:none;background:none;cursor:pointer;font-size:.78rem;text-align:left;color:var(--tx);font-family:var(--fu)}
+.ud button:hover{background:var(--al);color:var(--ac)}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:500;justify-content:center;align-items:flex-start;padding-top:10vh}
+.modal.show{display:flex}
+.modal-box{background:var(--sur);border-radius:var(--r);padding:1.5rem;width:100%;max-width:360px;box-shadow:0 8px 30px rgba(0,0,0,.15)}
+.modal-box h2{font-size:1.1rem;margin-bottom:.8rem;text-align:center}
+.fg{margin-bottom:.6rem}.fg label{display:block;font-size:.78rem;color:var(--mu);margin-bottom:.1rem}
+.fg input,.fg textarea,.fg select{width:100%;padding:.45rem .55rem;border:1px solid var(--bd);border-radius:var(--rs);font-size:.88rem;background:var(--bg);color:var(--tx);font-family:var(--fu)}
+.fg textarea{min-height:70px;resize:vertical}.fg textarea.tall{min-height:140px}
+.fg input:focus,.fg textarea:focus{outline:none;border-color:var(--ac)}
+.msg{padding:.35rem;border-radius:var(--rs);font-size:.76rem;text-align:center;font-family:var(--fu);display:none}
+.msg.show{display:block}.msg.e{background:#fdecea;color:#c62828}.msg.s{background:#e8f5e9;color:#2e7d32}
+[data-theme="dark"] .msg.e{background:#3d1f1f;color:#ff6b6b}[data-theme="dark"] .msg.s{background:#1a3020;color:#81c784}
+.hero{text-align:center;padding:1.5rem 0 1rem}.hero h1{font-size:2rem;font-weight:700}.hero p{color:var(--mu);font-size:.95rem;margin-top:.3rem}
+.secs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.8rem;margin-top:1.5rem}
+.sec-card{background:var(--sur);border:1px solid var(--bd);border-radius:var(--r);padding:1.3rem;text-decoration:none!important;color:var(--tx);transition:all .15s;box-shadow:var(--sh)}
+.sec-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.1);border-color:var(--ac)}
+.sec-icon{font-size:1.5rem;margin-bottom:.4rem}.sec-card h2{font-size:1.05rem;margin-bottom:.2rem}.sec-card p{color:var(--mu);font-size:.82rem}
+.recent{margin-top:1.5rem}.recent h2{font-size:1.15rem;margin-bottom:.6rem}
+.recent-item{display:flex;align-items:center;gap:.5rem;padding:.5rem 0;border-bottom:1px solid var(--bd);font-size:.9rem}
+.recent-item a{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{font-size:.68rem;background:var(--al);color:var(--ac);padding:.1rem .45rem;border-radius:10px;font-family:var(--fu);flex-shrink:0}
+.rdate{font-size:.75rem;color:var(--mu);flex-shrink:0}
+.flt{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:1rem}
+.chip{padding:.2rem .6rem;border-radius:15px;border:1px solid var(--bd);font-size:.76rem;cursor:pointer;font-family:var(--fu);background:var(--sur);color:var(--mu)}
+.chip.on,.chip:hover{background:var(--ac);color:#fff;border-color:var(--ac)}
+.row{padding:.75rem 0;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.row-t{font-size:.98rem;font-weight:600;color:var(--tx)}.row-t:hover{color:var(--ac)}
+.row-m{font-size:.75rem;color:var(--mu);margin-top:.1rem;font-family:var(--fu)}
+.lm-wrap{text-align:center;margin-top:1.5rem}
+.detail-back{display:inline-block;margin-bottom:.6rem;color:var(--mu);font-size:.82rem}
+.thread-body{font-size:1rem;line-height:2;margin:1rem 0 2rem}
+.thread-body h1,.thread-body h2,.thread-body h3{margin:1.2rem 0 .4rem}
+.thread-body p{margin-bottom:.7rem}.thread-body blockquote{border-left:3px solid var(--ac);padding:.3rem .8rem;margin:.8rem 0;color:var(--mu);background:var(--al)}
+.thread-body pre{background:var(--al);padding:.8rem;border-radius:var(--rs);overflow-x:auto;font-size:.85rem}
+.thread-body code{font-size:.88em}.thread-body img{max-width:100%;border-radius:var(--rs)}
+.toc{background:var(--sur);border:1px solid var(--bd);border-radius:var(--r);padding:.7rem .9rem;margin-bottom:1rem;font-family:var(--fu)}
+.toc summary{cursor:pointer;font-weight:600;font-size:.88rem}.toc ul{list-style:none;margin-top:.4rem}.toc li{padding:.1rem 0}
+.toc a{color:var(--mu);font-size:.8rem}
+.byline{color:var(--mu);font-size:.82rem;margin-bottom:1rem;display:flex;gap:.7rem;flex-wrap:wrap;align-items:center;font-family:var(--fu)}
+.like-btn{display:inline-flex;align-items:center;gap:.25rem;padding:.3rem .7rem;border:1px solid var(--bd);border-radius:15px;background:var(--sur);cursor:pointer;font-size:.82rem;color:var(--mu);font-family:var(--fu)}
+.like-btn:hover{border-color:var(--dg);color:var(--dg)}.like-btn.liked{border-color:var(--dg);color:var(--dg);background:#fdecea}
+[data-theme="dark"] .like-btn.liked{background:#3d1f1f}
+.rate{display:inline-flex;align-items:center;gap:.2rem;font-weight:700;color:var(--st);font-size:.88rem}
+.reply-section{margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--bd)}
+.reply-section h2{font-size:1.1rem;margin-bottom:.8rem}
+.reply-item{background:var(--sur);border:1px solid var(--bd);border-radius:var(--r);padding:.75rem .9rem;margin-bottom:.4rem}
+.rh{display:flex;justify-content:space-between;align-items:center;margin-bottom:.25rem}
+.ra{font-weight:600;font-size:.85rem;font-family:var(--fu)}
+.rr{color:var(--st);font-weight:700;font-size:.78rem}
+.rc{font-size:.88rem;line-height:1.6;white-space:pre-wrap}
+.rf{display:flex;justify-content:space-between;align-items:center;margin-top:.3rem;font-size:.72rem;color:var(--mu);font-family:var(--fu)}
+.replies{margin-left:1.2rem;padding-left:.6rem;border-left:2px solid var(--bd);margin-top:.3rem}
+.reply-form{margin-top:.3rem;display:flex;gap:.3rem}
+.reply-form textarea{flex:1;min-width:100px;padding:.3rem .4rem;min-height:30px;border:1px solid var(--bd);border-radius:var(--rs);font-family:inherit;font-size:.8rem;resize:vertical;background:var(--bg);color:var(--tx)}
+.reply-form textarea:focus{outline:none;border-color:var(--ac)}
+.reply-form button{padding:.25rem .6rem;background:var(--ac);color:#fff;border:none;border-radius:var(--rs);cursor:pointer;font-size:.78rem;font-family:var(--fu)}
+.c-av,.c-av-img{width:24px;height:24px;border-radius:50%;background:var(--ac);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;flex-shrink:0}
+.c-av-img{object-fit:cover}
+.ft{text-align:center;padding:2rem 1.5rem;color:var(--mu);font-size:.75rem;border-top:1px solid var(--bd);font-family:var(--fu)}
+@media(max-width:640px){.hd-in{flex-wrap:wrap;justify-content:center;gap:.4rem}.hero h1{font-size:1.5rem}.secs{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 
-<header class="site-header">
-  <div class="header-inner">
-    <a href="index.html" class="site-title">MYGO-MUJICA 论坛</a>
-    <nav><ul class="site-nav">
-      <li><a href="index.html">首页</a></li>
-      <li><a href="threads.html?s=lit">文学</a></li>
-      <li><a href="threads.html?s=proj">项目</a></li>
-      <li><a href="threads.html?s=rec">推荐</a></li>
-    </ul></nav>
-    <div class="header-right" id="authArea"></div>
-  </div>
-</header>
+<header class="hd"><div class="hd-in">
+  <a href="?" class="hd-t">MYGO-MUJICA 论坛</a>
+  <div class="hd-r" id="authArea"></div>
+</div></header>
 
-<main>
-  <div class="hero"><h1 id="heroTitle">MYGO-MUJICA 论坛</h1><p id="heroSub">一个小众社区</p></div>
-  <div class="sections" id="sections"></div>
-  <h2 style="margin-top:2rem;">📌 最近帖子</h2>
-  <ul class="recent-list" id="recentList"></ul>
-</main>
+<main id="main"></main>
 
-<footer class="site-footer">&copy; 2026 MYGO-MUJICA 论坛</footer>
+<footer class="ft">&copy; 2026 MYGO-MUJICA 论坛</footer>
 
-<div class="modal-overlay" id="modalOverlay"><div class="modal-box" id="modalBox"></div></div>
-<div class="search-overlay" id="searchOverlay" onclick="if(event.target===this)closeSearch()">
-  <div class="search-box"><input type="text" id="searchInput" placeholder="搜索..." oninput="doSearch(this.value)" autocomplete="off"><div id="searchResults"></div></div>
-</div>
+<div class="modal" id="modal"><div class="modal-box" id="modalBox"></div></div>
 
-<script src="js/supabase.min.js"></script>
-<script src="js/supabase.js"></script>
-<script src="js/forum.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════
+//  纯本地方案 — 单文件论坛
+// ═══════════════════════════════════════════════════════
+
+const DB_KEY = 'mygo_forum_data';
+
+// ── 默认数据 ──
+function defaults() {
+  return {
+    users: [{ username:'2332685417', pw:'xikb39', nick:'版主', avatar:'', role:'moderator', banned:null, muted:null }],
+    threads: [
+      { id:'1', sec:'lit', title:'欢迎来到论坛', body:'这是第一篇帖子。\n\n论坛搭建完成，开始使用吧！', author:'2332685417', date:'2026-06-03', cat:'公告', tags:[] },
+    ],
+    replies: [],
+    likes: {},
+    notifs: [],
+    settings: { title:'MYGO-MUJICA 论坛', subtitle:'一个小众社区' }
+  };
+}
+
+// ── 数据读写 ──
+function load() { try { return JSON.parse(localStorage.getItem(DB_KEY)); } catch(e) { return null; } }
+function get() { return load() || defaults(); }
+function save(d) { localStorage.setItem(DB_KEY, JSON.stringify(d)); }
+function hash(s) { let h=0; for(let i=0;i<s.length;i++){h=((h<<5)-h)+s.charCodeAt(i);h|=0;} return h.toString(36); }
+
+// ── 当前用户 ──
+function me() { const u=sessionStorage.getItem('forum_user'); return u?JSON.parse(u):null; }
+function setMe(u) { sessionStorage.setItem('forum_user', JSON.stringify(u)); }
+function amMod() { const u=me(); return u&&u.role==='moderator'; }
+function amAdm() { const u=me(); return u&&(u.role==='admin'||u.role==='moderator'); }
+
+// ── 工具 ──
+function $(id) { return document.getElementById(id); }
+function esc(s) { const d=document.createElement('div'); d.textContent=s||''; return d.innerHTML; }
+function fmt(d) { return (d||'').slice(0,10); }
+
+// ── Header ──
+function renderHeader() {
+  const area=$('authArea'), u=me();
+  const tb=document.documentElement.getAttribute('data-theme')==='dark'?'☀️':'🌙';
+  if(!u) { area.innerHTML=`<button class="btn-s" onclick="toggleTheme()">${tb}</button><button class="btn btn-p" onclick="showLogin()">登录</button>`; return; }
+
+  const av=u.avatar?`<img src="${esc(u.avatar)}" class="c-av-img">`:`<span class="c-av">${esc((u.nick||u.username)[0].toUpperCase())}</span>`;
+  let modBtn='';
+  if(amMod()) modBtn='<button class="btn btn-o" onclick="openAdmin()" style="border-color:#e6a817;color:#e6a817;">✎ 版主</button>';
+  else if(amAdm()) modBtn='<button class="btn btn-o" onclick="openAdmin()">🛡️</button>';
+
+  area.innerHTML=`<button class="btn-s" onclick="toggleTheme()">${tb}</button>${modBtn}
+    <div class="um" id="um"><div style="display:flex;align-items:center;gap:.3rem;">${av}<span>${esc(u.nick||u.username)}</span></div>
+      <div class="ud" id="ud"><button onclick="editProfile()">编辑资料</button><button onclick="doLogout()">退出</button></div></div>`;
+  $('um').addEventListener('click',e=>{e.stopPropagation();$('ud').classList.toggle('show');});
+  document.addEventListener('click',()=>{const d=$('ud');if(d)d.classList.remove('show');});
+}
+
+function doLogout() { sessionStorage.removeItem('forum_user'); location.reload(); }
+
+// ── 登录弹窗 ──
+function showLogin() {
+  $('modalBox').innerHTML=`
+    <h2>登录</h2><div class="msg" id="modalMsg"></div>
+    <div class="fg"><label>用户名</label><input type="text" id="loginUser"></div>
+    <div class="fg"><label>密码</label><input type="password" id="loginPw"></div>
+    <button class="btn btn-p" onclick="doLogin()" style="width:100%">登录</button>
+    <p style="text-align:center;margin-top:.5rem;font-size:.78rem;"><a onclick="showRegister()">没有账号？注册</a></p>`;
+  $('modal').classList.add('show');
+  setTimeout(()=>$('loginUser').focus(),150);
+}
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').classList.remove('show');});
+
+function showRegister() {
+  $('modalBox').innerHTML=`
+    <h2>注册</h2><div class="msg" id="modalMsg"></div>
+    <div class="fg"><label>用户名</label><input type="text" id="regUser"></div>
+    <div class="fg"><label>密码 (至少3位)</label><input type="password" id="regPw"></div>
+    <div class="fg"><label>昵称 (可选)</label><input type="text" id="regNick"></div>
+    <button class="btn btn-p" onclick="doRegister()" style="width:100%">注册</button>
+    <p style="text-align:center;margin-top:.5rem;font-size:.78rem;"><a onclick="showLogin()">已有账号？登录</a></p>`;
+}
+
+function doLogin() {
+  const user=$('loginUser').value.trim(), pw=$('loginPw').value, msg=$('modalMsg'), d=get();
+  const u=d.users.find(u=>u.username===user);
+  if(!u) { msg.textContent='用户不存在'; msg.className='msg e show'; return; }
+  if(u.banned&&new Date(u.banned)>new Date()) { msg.textContent='账号已被封禁'; msg.className='msg e show'; return; }
+  if(u.pw!==hash(pw)) { msg.textContent='密码错误'; msg.className='msg e show'; return; }
+  setMe({username:u.username,nick:u.nick||u.username,avatar:u.avatar||'',role:u.role||'user'});
+  msg.textContent='登录成功'; msg.className='msg s show';
+  setTimeout(()=>location.reload(),400);
+}
+
+function doRegister() {
+  const user=$('regUser').value.trim(), pw=$('regPw').value, nick=$('regNick').value.trim(), msg=$('modalMsg'), d=get();
+  if(!user||!pw) { msg.textContent='用户名和密码不能为空'; msg.className='msg e show'; return; }
+  if(user.length<2) { msg.textContent='用户名至少2个字符'; msg.className='msg e show'; return; }
+  if(pw.length<3) { msg.textContent='密码至少3位'; msg.className='msg e show'; return; }
+  if(d.users.find(u=>u.username===user)) { msg.textContent='用户名已存在'; msg.className='msg e show'; return; }
+  d.users.push({username:user,pw:hash(pw),nick:nick||user,avatar:'',role:'user',banned:null,muted:null});
+  save(d);
+  setMe({username:user,nick:nick||user,avatar:'',role:'user'});
+  msg.textContent='注册成功'; msg.className='msg s show';
+  setTimeout(()=>location.reload(),400);
+}
+
+// ── 主题 ──
+function initTheme() {
+  const s=localStorage.getItem('mygo_theme');
+  if(s==='dark') document.documentElement.setAttribute('data-theme','dark');
+}
+function toggleTheme() {
+  const is=document.documentElement.getAttribute('data-theme')==='dark';
+  is?document.documentElement.removeAttribute('data-theme'):document.documentElement.setAttribute('data-theme','dark');
+  localStorage.setItem('mygo_theme',is?'light':'dark'); renderHeader();
+}
+
+// ── 编辑资料 ──
+function editProfile() {
+  const u=me(); if(!u)return;
+  $('modalBox').innerHTML=`
+    <h2>编辑资料</h2><div class="msg" id="modalMsg"></div>
+    <div class="fg"><label>昵称</label><input type="text" id="profNick" value="${esc(u.nick||'')}"></div>
+    <div class="fg"><label>头像URL</label><input type="text" id="profAv" value="${esc(u.avatar||'')}"></div>
+    <button class="btn btn-p" onclick="saveProfile()" style="width:100%">保存</button>`;
+  $('modal').classList.add('show');
+}
+function saveProfile() {
+  const u=me(); if(!u)return;
+  const d=get(), ui=d.users.find(x=>x.username===u.username);
+  if(ui){ui.nick=$('profNick').value.trim();ui.avatar=$('profAv').value.trim();save(d);}
+  u.nick=ui.nick; u.avatar=ui.avatar; setMe(u);
+  $('modalMsg').textContent='已保存'; $('modalMsg').className='msg s show';
+  setTimeout(()=>{ $('modal').classList.remove('show'); renderHeader(); },500);
+}
+
+// ═══════════════════════════════════════════════════════
+//  首页
+// ═══════════════════════════════════════════════════════
+function renderHome() {
+  const d=get(), s=d.settings;
+  const secs=[{id:'lit',name:'文学创作',desc:'随笔、诗歌、短篇',icon:'✍️'},
+    {id:'proj',name:'代码项目',desc:'开源、工具、技术',icon:'💻'},
+    {id:'rec',name:'推荐作品',desc:'书籍、动画、音乐',icon:'📌'}];
+
+  let h=`<div class="hero"><h1>${esc(s.title)}</h1><p>${esc(s.subtitle)}</p></div>
+    <div class="secs">${secs.map(s=>`<a href="?p=threads&sec=${s.id}" class="sec-card"><div class="sec-icon">${s.icon}</div><h2>${s.name}</h2><p>${s.desc}</p></a>`).join('')}</div>`;
+
+  // 最近帖子
+  const threads=[...d.threads.map(t=>({...t,secName:secs.find(s=>s.id===t.sec)?.name||t.sec}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
+  h+=`<div class="recent"><h2>📌 最近帖子</h2>${threads.length?threads.map(t=>`<div class="recent-item"><span class="badge">${esc(t.secName)}</span><a href="?p=thread&id=${t.id}">${esc(t.title)}</a><span class="rdate">${fmt(t.date)}</span></div>`).join(''):'<p style="color:var(--mu)">暂无帖子</p>'}</div></div>`;
+
+  $('main').innerHTML=h;
+  document.title=s.title;
+}
+
+// ═══════════════════════════════════════════════════════
+//  帖子列表
+// ═══════════════════════════════════════════════════════
+let tPage=1, tSec='lit', tFilter='all';
+const PP=10;
+
+function renderThreads() {
+  const p=new URLSearchParams(location.search); tSec=p.get('sec')||'lit'; tPage=1; tFilter='all';
+  const d=get(), threads=d.threads.filter(t=>t.sec===tSec).sort((a,b)=>b.date.localeCompare(a.date));
+  const secNames={lit:'文学创作',proj:'代码项目',rec:'推荐作品'};
+
+  let h=`<h1>${secNames[tSec]}</h1>`;
+
+  if(tSec==='lit') {
+    const cats=[...new Set(threads.map(t=>t.cat||'未分类'))];
+    if(cats.length) h+=`<div class="flt"><button class="chip ${tFilter==='all'?'on':''}" onclick="setFilter('all')">全部</button>${cats.map(c=>`<button class="chip ${tFilter===c?'on':''}" onclick="setFilter('${esc(c)}')">${esc(c)}</button>`).join('')}</div>`;
+  } else { h+='<div class="flt"></div>'; }
+
+  let filtered=tFilter==='all'?threads:threads.filter(t=>(t.cat||'未分类')===tFilter);
+  const total=filtered.length;
+  filtered=filtered.slice(0,tPage*PP);
+
+  h+=filtered.length?filtered.map(t=>`
+    <div class="row"><div class="t-info"><a href="?p=thread&id=${t.id}" class="row-t">${esc(t.title)}</a><div class="row-m">${esc(t.author)} · ${fmt(t.date)}${t.cat?` · #${esc(t.cat)}`:''}</div></div></div>`).join(''):'<p style="color:var(--mu)">暂无帖子</p>';
+  if(total>tPage*PP) h+=`<div class="lm-wrap"><button class="btn btn-s" onclick="loadMore()">加载更多 (${total-tPage*PP})</button></div>`;
+
+  $('main').innerHTML=h;
+}
+
+window.setFilter=function(c){tFilter=c;tPage=1;renderThreads();};
+window.loadMore=function(){tPage++;renderThreads();};
+
+// ═══════════════════════════════════════════════════════
+//  帖子详情
+// ═══════════════════════════════════════════════════════
+function renderThread() {
+  const p=new URLSearchParams(location.search), id=p.get('id');
+  const d=get(), t=d.threads.find(t=>t.id===id);
+  if(!t) { $('main').innerHTML='<p>帖子不存在</p>'; return; }
+
+  const secNames={lit:'文学创作',proj:'代码项目',rec:'推荐作品'};
+  const u=me();
+  const replies=d.replies.filter(r=>r.threadId===id);
+  const topReplies=replies.filter(r=>!r.parentId);
+  const likes=d.likes[id]||[];
+
+  let h=`<a href="?p=threads&sec=${t.sec}" class="detail-back">← ${secNames[t.sec]}</a>
+    <h1>${esc(t.title)}</h1>
+    <div class="byline">${esc(t.author)} · ${fmt(t.date)}${t.cat?` · ${esc(t.cat)}`:''}
+      ${topReplies.length>0?`<span class="rate">★ ${(topReplies.reduce((s,r)=>s+(r.rating||0),0)/(topReplies.filter(r=>r.rating>0).length||1)).toFixed(1)} (${topReplies.length}评)</span>`:''}
+      ${u?`<button class="like-btn ${likes.includes(u.username)?'liked':''}" onclick="doLike('${id}')">${likes.includes(u.username)?'❤️':'🤍'} ${likes.length||''}</button>`:''}
+    </div>
+    <div class="thread-body">${md(t.body)}</div>`;
+
+  // 回复表单
+  h+=`<div class="reply-section"><h2>回复</h2>`;
+  if(u) {
+    h+=`<div class="reply-form" style="margin-bottom:1rem;"><textarea id="replyBody" placeholder="写下回复..."></textarea>
+      <div style="display:flex;gap:.3rem;align-items:center;margin-top:.3rem;"><input type="number" id="replyRating" value="7" min="0" max="10" step="0.1" style="width:60px;padding:.25rem;border:1px solid var(--bd);border-radius:var(--rs);text-align:center;background:var(--bg);color:var(--tx);"><button class="btn btn-p" onclick="postReply('${id}')">回复</button></div>
+      <div class="msg" id="replyMsg"></div></div>`;
+  } else {
+    h+='<p style="text-align:center;color:var(--mu);padding:.5rem;"><a onclick="showLogin()">登录</a> 后回复</p>';
+  }
+
+  h+=`<div id="replyList">${renderReplies(replies,topReplies,u)}</div></section>`;
+  $('main').innerHTML=h;
+}
+
+function md(s) { return '<p>'+esc(s||'').replace(/\n\n/g,'</p><p>').replace(/\n/g,'<br>')+'</p>'; }
+
+function renderReplies(all,items,u,depth=0) {
+  return items.map(r=>{
+    const children=all.filter(x=>x.parentId===r.id);
+    return `<div class="reply-item" id="r-${r.id}">
+      <div class="rh"><div style="display:flex;align-items:center;gap:.4rem;">
+        ${r.avatar?`<img src="${esc(r.avatar)}" class="c-av-img">`:`<span class="c-av">${esc((r.nick||r.author)[0].toUpperCase())}</span>`}
+        <span class="ra">${esc(r.nick||r.author)}</span>${r.parentId?'<span style="font-size:.7rem;color:var(--mu);">回复</span>':''}</div>
+        ${r.rating>0?`<span class="rr">★ ${r.rating}</span>`:''}</div>
+      <div class="rc">${esc(r.body)}</div>
+      <div class="rf"><span>${fmt(r.date)}</span><span>
+        ${u&&depth<2?`<button class="btn-s" onclick="showReplyBox('${r.id}')" style="font-size:.68rem;padding:.15rem .4rem;">回复</button>`:''}
+        ${(u&&(u.username===r.author||amAdm()))?`<button class="btn-s" onclick="delReply('${r.id}')" style="font-size:.68rem;padding:.15rem .4rem;color:var(--dg);">删除</button>`:''}
+      </span></div>
+      <div id="rb-${r.id}"></div></div>
+      ${children.length?`<div class="replies">${renderReplies(all,children,u,depth+1)}</div>`:''}`;
+  }).join('');
+}
+
+window.showReplyBox=function(cid) {
+  const area=$('rb-'+cid); if(!area||area.innerHTML)return;
+  area.innerHTML=`<div class="reply-form"><textarea id="rt-${cid}" placeholder="回复..."></textarea><button onclick="postNestedReply('${cid}')">发送</button></div>`;
+};
+window.postReply=function(tid) {
+  const body=$('replyBody').value,u=me(); if(!body.trim()||!u)return;
+  if(u.muted) { $('replyMsg').textContent='你已被禁言'; $('replyMsg').className='msg e show'; return; }
+  const d=get(); d.replies.push({id:Date.now().toString(36),threadId:tid,parentId:null,author:u.username,nick:u.nick||u.username,avatar:u.avatar||'',body:body.trim(),date:new Date().toISOString().slice(0,10),rating:parseFloat($('replyRating').value)||0});
+  save(d); location.reload();
+};
+window.postNestedReply=function(parentId) {
+  const body=$('rt-'+parentId).value,u=me(); if(!body.trim()||!u)return;
+  const p=new URLSearchParams(location.search), tid=p.get('id');
+  const d=get();
+  const parent=d.replies.find(r=>r.id===parentId); if(!parent)return;
+  d.replies.push({id:Date.now().toString(36),threadId:parent.threadId,parentId,author:u.username,nick:u.nick||u.username,avatar:u.avatar||'',body:body.trim(),date:new Date().toISOString().slice(0,10),rating:0});
+  save(d); location.reload();
+};
+window.delReply=function(rid) {
+  if(!confirm('删除？'))return;
+  const d=get(); d.replies=d.replies.filter(r=>r.id!==rid&&r.parentId!==rid); save(d); location.reload();
+};
+window.doLike=function(tid) {
+  const u=me(); if(!u) { showLogin(); return; }
+  const d=get(); if(!d.likes[tid]) d.likes[tid]=[];
+  const i=d.likes[tid].indexOf(u.username);
+  if(i===-1) d.likes[tid].push(u.username); else d.likes[tid].splice(i,1);
+  save(d); renderThread();
+};
+
+// ═══════════════════════════════════════════════════════
+//  管理面板
+// ═══════════════════════════════════════════════════════
+function openAdmin() {
+  const isMod=amMod();
+  let h=`<h1>管理后台</h1>`;
+
+  if(isMod) {
+    h+=`<div class="fg"><label>发帖</label><select id="adSec"><option value="lit">文学创作</option><option value="proj">代码项目</option><option value="rec">推荐作品</option></select></div>
+      <div class="fg"><label>标题</label><input type="text" id="adTitle"></div>
+      <div class="fg"><label>分类</label><input type="text" id="adCat"></div>
+      <div class="fg"><label>正文</label><textarea id="adBody" class="tall"></textarea></div>
+      <button class="btn btn-p" onclick="createThread()" style="margin-bottom:1rem;">发布帖子</button>
+      <div class="msg" id="adMsg"></div>`;
+
+    const d=get();
+    h+=`<h3>帖子管理</h3>`;
+    d.threads.sort((a,b)=>b.date.localeCompare(a.date)).forEach(t=>{
+      h+=`<div class="row"><div><strong>${esc(t.title)}</strong><br><span style="font-size:.75rem;color:var(--mu);">${t.sec} · ${fmt(t.date)}</span></div><button class="btn btn-d" onclick="deleteThread('${t.id}')">删除</button></div>`;
+    });
+  }
+
+  // 用户管理 (both mod and admin)
+  const d=get();
+  h+=`<h3 style="margin-top:1rem;">用户管理</h3>`;
+  d.users.forEach(u=>{
+    const banned=u.banned&&new Date(u.banned)>new Date();
+    const muted=u.muted&&new Date(u.muted)>new Date();
+    h+=`<div class="row"><div><strong>${esc(u.nick||u.username)}</strong> <span style="font-size:.7rem;color:var(--mu);">${u.username} ${u.role==='moderator'?'[版主]':u.role==='admin'?'[管理]':''}</span> ${banned?'<span style="color:var(--dg);">[封禁]</span>':''} ${muted?'<span style="color:var(--st);">[禁言]</span>':''}</div><div style="display:flex;gap:.2rem;">${isMod&&u.role==='user'?`<button class="btn btn-s" onclick="promote('${u.username}')">提拔</button>`:''}${isMod&&u.role==='admin'?`<button class="btn btn-s" onclick="demote('${u.username}')">贬黜</button>`:''}<button class="btn btn-s" onclick="muteUser('${u.username}')">${muted?'解禁':'禁言'}</button>${u.role!=='moderator'?`<button class="btn btn-s" style="color:var(--dg);" onclick="banUser('${u.username}')">${banned?'解封':'封禁'}</button>`:''}</div></div>`;
+  });
+
+  // 设置
+  if(isMod) {
+    h+=`<h3 style="margin-top:1rem;">站点设置</h3>
+      <div class="fg"><label>站点标题</label><input type="text" id="stTitle" value="${esc(d.settings.title||'')}"></div>
+      <div class="fg"><label>副标题</label><input type="text" id="stSub" value="${esc(d.settings.subtitle||'')}"></div>
+      <button class="btn btn-p" onclick="saveSettings()">保存</button>`;
+  }
+
+  $('main').innerHTML=h;
+}
+
+window.createThread=function() {
+  const d=get(), sec=$('adSec').value, title=$('adTitle').value.trim(), cat=$('adCat').value.trim(), body=$('adBody').value.trim();
+  if(!title||!body){$('adMsg').textContent='标题和正文不能为空';$('adMsg').className='msg e show';return;}
+  d.threads.push({id:Date.now().toString(36),sec,title,body,author:me().username,date:new Date().toISOString().slice(0,10),cat,tags:cat?cat.split(','):[]});
+  save(d);
+  $('adMsg').textContent='已发布';$('adMsg').className='msg s show';
+  $('adTitle').value='';$('adBody').value='';$('adCat').value='';
+  setTimeout(openAdmin,500);
+};
+window.deleteThread=function(id){if(!confirm('删除？'))return;const d=get();d.threads=d.threads.filter(t=>t.id!==id);d.replies=d.replies.filter(r=>r.threadId!==id);save(d);openAdmin();};
+window.promote=function(u){const d=get();const x=d.users.find(y=>y.username===u);if(x)x.role='admin';save(d);openAdmin();};
+window.demote=function(u){const d=get();const x=d.users.find(y=>y.username===u);if(x)x.role='user';save(d);openAdmin();};
+window.muteUser=function(u){const d=get();const x=d.users.find(y=>y.username===u);if(!x)return;x.muted=(x.muted&&new Date(x.muted)>new Date())?null:new Date(Date.now()+365*24*3600000).toISOString();save(d);openAdmin();};
+window.banUser=function(u){const d=get();const x=d.users.find(y=>y.username===u);if(!x)return;x.banned=(x.banned&&new Date(x.banned)>new Date())?null:new Date(Date.now()+365*24*3600000).toISOString();save(d);openAdmin();};
+window.saveSettings=function(){const d=get();d.settings.title=$('stTitle').value.trim();d.settings.subtitle=$('stSub').value.trim();save(d);openAdmin();document.title=d.settings.title;};
+
+// ═══════════════════════════════════════════════════════
+//  路由
+// ═══════════════════════════════════════════════════════
+function route() {
+  const p=new URLSearchParams(location.search).get('p');
+  if(!p||p==='home') renderHome();
+  else if(p==='threads') renderThreads();
+  else if(p==='thread') renderThread();
+  else renderHome();
+}
+
+// ═══════════════════════════════════════════════════════
+//  初始化
+// ═══════════════════════════════════════════════════════
+initTheme();
+renderHeader();
+route();
+</script>
 </body>
 </html>
